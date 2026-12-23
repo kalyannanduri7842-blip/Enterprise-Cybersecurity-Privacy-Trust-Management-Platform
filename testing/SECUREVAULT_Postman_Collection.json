@@ -1,0 +1,83 @@
+{
+  "info": {
+    "name": "SECUREVAULT Enterprise Security API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8102/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "refreshToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "2. Auth Login (Regular User)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"email\":\"user@securevault.demo\",\"password\":\"SecureVault@1234\"}" }
+      }
+    },
+    {
+      "name": "3. Auth Rotate Refresh Token",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/refresh",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"refreshToken\":\"{{refreshToken}}\"}" }
+      }
+    },
+    {
+      "name": "4. Unlock AES-256-GCM Vault",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/vault/unlock",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"masterPassword\":\"VaultMaster@2026\"}" }
+      }
+    },
+    {
+      "name": "5. List Decrypted Vault Credentials",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/vault/credentials",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    },
+    {
+      "name": "6. URL Scanner (Phishing Heuristic & SSRF Guard)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/url-scanner/scan",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"url\":\"http://paypa1-security-check.tk/login\"}" }
+      }
+    },
+    {
+      "name": "7. Security Analytics Dashboard",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/analytics/dashboard",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    },
+    {
+      "name": "8. Verify Audit Hash Chain (Admin/Auditor)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/audit-logs/verify-integrity",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    }
+  ]
+}

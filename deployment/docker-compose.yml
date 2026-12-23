@@ -1,0 +1,43 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: securevault-mysql
+    environment:
+      MYSQL_DATABASE: securevault
+      MYSQL_USER: securevault_app
+      MYSQL_PASSWORD: securevault_dev_change_me
+      MYSQL_ROOT_PASSWORD: securevault_root_change_me
+    ports:
+      - "3312:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  backend:
+    build:
+      context: ../backend
+    container_name: securevault-backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: securevault
+      MYSQL_USER: securevault_app
+      MYSQL_PASSWORD: securevault_dev_change_me
+      JWT_SECRET: change-this-dev-only-key-for-docker-compose-min-32-bytes
+    ports:
+      - "8102:8102"
+
+  frontend:
+    build:
+      context: ../frontend
+    container_name: securevault-frontend
+    depends_on:
+      - backend
+    ports:
+      - "5190:80"
